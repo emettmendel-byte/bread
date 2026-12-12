@@ -18,7 +18,12 @@ struct LibraryView: View {
     )
     private var finished: [Book]
 
-    @State private var isSearching = false
+    @State private var sheet: Sheet?
+
+    enum Sheet: String, Identifiable {
+        case search, scan
+        var id: String { rawValue }
+    }
 
     var body: some View {
         NavigationStack {
@@ -31,12 +36,16 @@ struct LibraryView: View {
             }
             .navigationTitle("Library")
             .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    Button("Add book", systemImage: "plus") { isSearching = true }
+                ToolbarItemGroup(placement: .primaryAction) {
+                    Button("Scan barcode", systemImage: "barcode.viewfinder") { sheet = .scan }
+                    Button("Search for a book", systemImage: "plus") { sheet = .search }
                 }
             }
-            .sheet(isPresented: $isSearching) {
-                BookSearchView()
+            .sheet(item: $sheet) { sheet in
+                switch sheet {
+                case .search: BookSearchView()
+                case .scan: ScanBookView()
+                }
             }
         }
     }
@@ -90,10 +99,11 @@ struct LibraryView: View {
         ContentUnavailableView {
             Label("No books yet", systemImage: "books.vertical")
         } description: {
-            Text("Search for the book you're reading to add it to your library.")
+            Text("Scan the barcode on the book you're reading, or search for it.")
         } actions: {
-            Button("Find a book") { isSearching = true }
+            Button("Scan a barcode", systemImage: "barcode.viewfinder") { sheet = .scan }
                 .buttonStyle(.borderedProminent)
+            Button("Search by title") { sheet = .search }
         }
     }
 }

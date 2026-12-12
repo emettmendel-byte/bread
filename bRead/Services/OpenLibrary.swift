@@ -84,6 +84,16 @@ nonisolated enum OpenLibrary {
         return components?.url
     }
 
+    static func isbnURL(_ isbn: String) -> URL? {
+        var components = URLComponents(string: "https://openlibrary.org/search.json")
+        components?.queryItems = [
+            URLQueryItem(name: "isbn", value: isbn),
+            URLQueryItem(name: "fields", value: searchFields),
+            URLQueryItem(name: "limit", value: "1"),
+        ]
+        return components?.url
+    }
+
     /// `default=false` makes Open Library return 404 instead of a blank image, so the app shows its own placeholder.
     static func coverURL(id: Int, size: CoverSize = .medium) -> URL {
         URL(string: "https://covers.openlibrary.org/b/id/\(id)-\(size.rawValue).jpg?default=false")!
@@ -95,6 +105,16 @@ nonisolated enum OpenLibrary {
 
     static func search(_ query: String, session: URLSession = .shared) async throws -> [BookSearchResult] {
         guard let url = searchURL(query: query) else { throw URLError(.badURL) }
+        return try await fetch(url, session: session)
+    }
+
+    /// The book with this ISBN, or nil if Open Library doesn't know it.
+    static func lookup(isbn: String, session: URLSession = .shared) async throws -> BookSearchResult? {
+        guard let url = isbnURL(isbn) else { throw URLError(.badURL) }
+        return try await fetch(url, session: session).first
+    }
+
+    private static func fetch(_ url: URL, session: URLSession) async throws -> [BookSearchResult] {
         var request = URLRequest(url: url)
         request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
         let (data, response) = try await session.data(for: request)

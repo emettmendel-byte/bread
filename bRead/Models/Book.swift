@@ -59,14 +59,15 @@ final class Book {
 
 extension Book {
     /// A new Currently Reading book from an Open Library search result.
-    convenience init(result: BookSearchResult) {
+    /// Pass `isbn` when it is known exactly, such as from a scanned barcode.
+    convenience init(result: BookSearchResult, isbn: String? = nil) {
         self.init(
             openLibraryKey: result.key,
             title: result.title,
             authors: result.authorNames,
             firstPublishYear: result.firstPublishYear,
             coverID: result.coverID,
-            isbn: result.preferredISBN,
+            isbn: isbn ?? result.preferredISBN,
             pageCount: result.pageCount
         )
     }
