@@ -5,8 +5,8 @@ import SwiftUI
 struct bReadApp: App {
     var body: some Scene {
         WindowGroup {
-            LibraryView()
+            RootView()
         }
-        .modelContainer(for: Book.self)
+        .modelContainer(for: [Book.self, ReadingSession.self, SessionNote.self])
     }
 }

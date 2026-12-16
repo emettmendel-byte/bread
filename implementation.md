@@ -9,7 +9,7 @@ This file tracks progress through the build order in `README.md`: what is done, 
 | 0 | Dev environment and project setup | ✅ Done | `main` · `fbb5ebe` |
 | 1 | Library screen: search Open Library, add to Currently Reading, save with SwiftData | ✅ Done, tested on iPhone | `main` · `fbb5ebe` |
 | 2 | Scan to add: VisionKit barcode scanner | 🟡 Built, needs a real scan on iPhone | `scan-to-add` |
-| 3 | Reading timer: start/stop sessions, log time and pages | ⬜ Not started | |
+| 3 | Reading timer: start/stop sessions, log time and pages | 🟡 Shared base built, screens not started | `mvp-foundation` |
 | 4 | Voice journal + AI notes | ⬜ Not started | |
 | 5 | App locking: Screen Time API (needs paid account) | ⬜ Not started | |
 | 6 | TestFlight (needs paid account) | ⬜ Not started | |
@@ -107,6 +107,21 @@ Legend: ✅ done · 🟡 in progress or awaiting testing · ⬜ not started
 
 ---
 
+## Shared base for steps 3 and 4
+
+**Built 2026-12-15 on branch `mvp-foundation`.** Lets five tasks run in parallel; the briefs are in `docs/tasks/`.
+
+- Models: `ReadingSession`, `SessionNote`, and `Book` gained `currentPage`, `sessions` and a Want to Read status.
+- Library / Notes / You tab bar, with placeholder screens for the unbuilt parts.
+- `VoiceNoteStore`, the app accent color, microphone and speech permission strings, and preview data.
+- Mockups are in `docs/mockups/`.
+
+**How it was checked**
+- All unit tests pass, including new ones for pauses, page logging and cascade deletes.
+- In the Simulator, a library saved by the previous version opens in this one with its book intact.
+
+---
+
 ## Step 3: Reading timer
 
 Not started. Plan from the README: start and stop reading sessions on a book, logging the time and the start and end page. No app locking yet.
@@ -121,3 +136,6 @@ Not started. Plan from the README: start and stop reading sessions on a book, lo
 | 2026-12-11 | Hand-written Xcode project with synchronized folders | Can be created and built from the command line; no project-file edits when adding files |
 | 2026-12-11 | Books keyed by Open Library work key, not ISBN | One work has many editions and ISBNs; this prevents duplicates of the same book |
 | 2026-12-11 | Each build step on its own branch | Keeps `main` working; merge once a step is tested on the iPhone |
+| 2026-12-15 | Steps 3 and 4, import and Library polish are built in parallel, one git worktree each | Shared models and screen signatures are fixed first, so the branches rarely touch the same files |
+| 2026-12-15 | Sessions store start dates and accumulated time, not a running counter | Time stays right when the app is in the background or killed |
+| 2026-12-15 | Deleting a book deletes its sessions and notes | A note without its book has no context; the Library must confirm first |

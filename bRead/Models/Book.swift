@@ -2,6 +2,7 @@ import Foundation
 import SwiftData
 
 enum ReadingStatus: String, Codable, CaseIterable {
+    case wantToRead
     case reading
     case finished
 }
@@ -20,6 +21,10 @@ final class Book {
     var statusRaw: String
     var addedAt: Date
     var finishedAt: Date?
+    /// The last page the reader logged. Nil until they log one.
+    var currentPage: Int?
+    @Relationship(deleteRule: .cascade, inverse: \ReadingSession.book)
+    var sessions: [ReadingSession] = []
 
     init(
         openLibraryKey: String,
@@ -50,6 +55,12 @@ final class Book {
             statusRaw = newValue.rawValue
             finishedAt = newValue == .finished ? .now : nil
         }
+    }
+
+    /// Fraction read, 0...1. Nil when the page count or current page is unknown.
+    var progress: Double? {
+        guard let currentPage, let pageCount, pageCount > 0 else { return nil }
+        return min(max(Double(currentPage) / Double(pageCount), 0), 1)
     }
 
     var authorLine: String {

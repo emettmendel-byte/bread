@@ -266,7 +266,9 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = bRead;
-				INFOPLIST_KEY_NSCameraUsageDescription = "bRead uses the camera to scan the barcode on a book so you can add it to your library.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "bRead uses the camera to scan a book's barcode and to read the page number you are on.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "bRead records a short voice note after you read so it can turn your thoughts into a note.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "bRead turns your voice note into text on your iPhone.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -299,7 +301,9 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = bRead;
-				INFOPLIST_KEY_NSCameraUsageDescription = "bRead uses the camera to scan the barcode on a book so you can add it to your library.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "bRead uses the camera to scan a book's barcode and to read the page number you are on.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "bRead records a short voice note after you read so it can turn your thoughts into a note.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "bRead turns your voice note into text on your iPhone.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
