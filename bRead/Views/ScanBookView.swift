@@ -30,7 +30,8 @@ struct ScanBookView: View {
             ZStack(alignment: .bottom) {
                 switch camera {
                 case .checking:
-                    Color.black.ignoresSafeArea()
+                    ProgressView()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 case .ready:
                     BarcodeScannerView(
                         isScanning: phase == .scanning,
@@ -103,7 +104,7 @@ struct ScanBookView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if isInLibrary(result) {
                     Label("Already in your library", systemImage: "checkmark.circle.fill")
-                        .foregroundStyle(.green)
+                        .foregroundStyle(.tint)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     scanAnotherButton(prominent: true)
                 } else {
@@ -145,7 +146,7 @@ struct ScanBookView: View {
                     detail: title,
                     systemImage: "checkmark.circle.fill"
                 )
-                .foregroundStyle(.green)
+                .foregroundStyle(.tint)
                 HStack {
                     scanAnotherButton(prominent: false)
                     Button {
@@ -160,7 +161,7 @@ struct ScanBookView: View {
         .padding()
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
         .padding()
-        .animation(.spring(response: 0.35, dampingFraction: 0.8), value: phase)
+        .animation(.bread, value: phase)
     }
 
     private func message(_ title: String, detail: String, systemImage: String) -> some View {
