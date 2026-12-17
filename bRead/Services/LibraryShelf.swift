@@ -3,14 +3,14 @@ import SwiftData
 
 /// Which book the Library leads with, what it says about the last session, and removing a book for good.
 enum LibraryShelf {
-    /// Current books with the most recently read first. A running session always comes first,
+    /// Current books with the most recently read first. The book being timed always comes first, then paused ones,
     /// and books that were never read follow in the order they were added, newest first.
     static func ordered(_ books: [Book]) -> [Book] {
         let ranked = books.map { book in
-            (book: book, isRunning: book.activeSession != nil, lastRead: book.sessions.map(\.startedAt).max())
+            (book: book, activity: activity(of: book), lastRead: book.sessions.map(\.startedAt).max())
         }
         return ranked.sorted { a, b in
-            if a.isRunning != b.isRunning { return a.isRunning }
+            if a.activity != b.activity { return a.activity > b.activity }
             switch (a.lastRead, b.lastRead) {
             case let (a?, b?) where a != b: return a > b
             case (_?, nil): return true
@@ -19,6 +19,12 @@ enum LibraryShelf {
             }
         }
         .map(\.book)
+    }
+
+    /// 2 while being timed, 1 while paused, 0 with no session open.
+    private static func activity(of book: Book) -> Int {
+        guard let session = book.activeSession else { return 0 }
+        return session.isPaused ? 1 : 2
     }
 
     /// Deletes the book with its sessions and notes, then their recordings.

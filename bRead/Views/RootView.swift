@@ -16,7 +16,9 @@ extension Animation {
     static let bread = Animation.spring(response: 0.35, dampingFraction: 0.8)
 }
 
+#if DEBUG
 #Preview {
     RootView()
         .modelContainer(PreviewData.container())
 }
+#endif

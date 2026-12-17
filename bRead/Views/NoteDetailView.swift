@@ -100,7 +100,7 @@ struct NoteDetailView: View {
             Text("Your Thoughts")
         } footer: {
             if !note.points.isEmpty {
-                Text("Written from your voice note, not from the book.")
+                Text("Written from your \(note.audioFileName == nil ? "own words" : "voice note"), not from the book.")
             }
         }
     }
@@ -132,7 +132,7 @@ struct NoteDetailView: View {
     @ViewBuilder
     private var transcript: some View {
         if !note.transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            Section("Transcript") {
+            Section(note.audioFileName == nil ? "In Your Words" : "Transcript") {
                 Text(note.transcript)
                     .textSelection(.enabled)
             }
@@ -160,6 +160,7 @@ struct NoteDetailView: View {
     }
 }
 
+#if DEBUG
 #Preview {
     let container = PreviewData.container()
     let note = try! container.mainContext.fetch(FetchDescriptor<SessionNote>())[0]
@@ -168,3 +169,4 @@ struct NoteDetailView: View {
     }
     .modelContainer(container)
 }
+#endif

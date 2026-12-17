@@ -9,6 +9,7 @@ struct NotesView: View {
     @State private var query = ""
     /// Refreshed when the app comes back, so This Week stays right across days.
     @State private var now = Date.now
+    @State private var deleteCount = 0
 
     var body: some View {
         NavigationStack {
@@ -21,10 +22,14 @@ struct NotesView: View {
                     )
                 } else {
                     noteList
-                        .searchable(text: $query, prompt: "Search notes")
                 }
             }
             .navigationTitle("Notes")
+            .searchable(
+                text: $query,
+                placement: .navigationBarDrawer(displayMode: .always),
+                prompt: "Search notes"
+            )
             .navigationDestination(for: SessionNote.self) { NoteDetailView(note: $0) }
         }
         .onChange(of: scenePhase) { _, phase in
@@ -38,13 +43,14 @@ struct NotesView: View {
             ForEach(sections) { section in
                 Section(section.title) {
                     ForEach(section.notes) { note in
-                        NoteRow(note: note, now: now)
+                        NoteRow(note: note, now: now) { deleteCount += 1 }
                     }
                 }
                 .headerProminence(.increased)
             }
         }
         .listStyle(.insetGrouped)
+        .sensoryFeedback(.impact(weight: .light), trigger: deleteCount)
         .overlay {
             if sections.isEmpty {
                 ContentUnavailableView.search(text: query)
@@ -56,6 +62,7 @@ struct NotesView: View {
 private struct NoteRow: View {
     let note: SessionNote
     let now: Date
+    let onDelete: () -> Void
 
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -87,6 +94,7 @@ private struct NoteRow: View {
         .deleteNoteConfirmation(isPresented: $isConfirmingDelete, hasRecording: note.audioFileName != nil) {
             do {
                 try withAnimation(.bread) { try context.deleteNote(note) }
+                onDelete()
             } catch {
                 deleteFailed = true
             }
@@ -132,6 +140,7 @@ extension View {
     }
 }
 
+#if DEBUG
 #Preview("With notes") {
     NotesView()
         .modelContainer(PreviewData.container())
@@ -141,3 +150,4 @@ extension View {
     NotesView()
         .modelContainer(for: [Book.self, ReadingSession.self, SessionNote.self], inMemory: true)
 }
+#endif

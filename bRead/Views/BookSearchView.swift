@@ -24,7 +24,7 @@ struct BookSearchView: View {
     var body: some View {
         NavigationStack {
             content
-                .navigationTitle("Add a book")
+                .navigationTitle("Add a Book")
                 .navigationBarTitleDisplayMode(.inline)
                 .searchable(
                     text: $query,
@@ -59,7 +59,7 @@ struct BookSearchView: View {
             } description: {
                 Text("Check your connection and try again.")
             } actions: {
-                Button("Try again") { Task { await search(debounce: false) } }
+                Button("Try Again") { Task { await search(debounce: false) } }
             }
         case .results(let results) where results.isEmpty:
             ContentUnavailableView.search(text: query)

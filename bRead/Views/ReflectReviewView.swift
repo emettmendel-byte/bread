@@ -32,15 +32,15 @@ struct ReflectReviewView: View {
 
             Section {
                 ForEach($model.points) { $point in
-                    TextField("Point", text: $point.text, prompt: Text("One thought"), axis: .vertical)
+                    TextField("Thought", text: $point.text, prompt: Text("One thought"), axis: .vertical)
                         .focused($focus, equals: .point(point.id))
                 }
                 .onDelete { model.points.remove(atOffsets: $0) }
-                Button("Add a Point", systemImage: "plus") {
+                Button("Add Thought", systemImage: "plus") {
                     focus = .point(model.addPoint())
                 }
             } header: {
-                Text("Points")
+                Text("Your Thoughts")
             } footer: {
                 if let summaryNotice { Text(summaryNotice) }
             }
@@ -62,7 +62,7 @@ struct ReflectReviewView: View {
                     }
                 }
             } header: {
-                Text(model.recording == nil ? "Your thoughts" : "Transcript")
+                Text(model.recording == nil ? "In Your Words" : "Transcript")
             } footer: {
                 if model.recording != nil, model.transcriptProblem == nil { Text("Transcribed on your iPhone. Fix anything it misheard.") }
             }

@@ -72,13 +72,6 @@ struct LibraryView: View {
             }
             .navigationTitle("Library")
             .toolbar {
-                ToolbarItem(placement: .largeTitle) {
-                    Text("Library")
-                        .font(.largeTitle.bold())
-                        .fontDesign(.serif)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .accessibilityAddTraits(.isHeader)
-                }
                 ToolbarItemGroup(placement: .primaryAction) {
                     Button("Scan barcode", systemImage: "barcode.viewfinder") { sheet = .scan }
                     Button("Search for a book", systemImage: "plus") { sheet = .search }
@@ -143,7 +136,7 @@ struct LibraryView: View {
                 Section("Finished") {
                     ForEach(finished) { book in
                         row(book)
-                            .modifier(actions(book, moveTitle: "Reading again", symbol: "arrow.uturn.backward", to: .reading))
+                            .modifier(actions(book, moveTitle: "Read Again", symbol: "arrow.uturn.backward", to: .reading))
                     }
                 }
             }
@@ -160,7 +153,7 @@ struct LibraryView: View {
                 title: book.title,
                 authorLine: book.authorLine,
                 coverID: book.coverID,
-                detail: book.activeSession == nil ? nil : "Session running",
+                detail: book.activeSession.map { $0.isPaused ? "Session paused" : "Session running" },
                 value: value
             )
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -221,9 +214,9 @@ struct LibraryView: View {
         } description: {
             Text("Scan the barcode on the book you're reading, or search for it.")
         } actions: {
-            Button("Scan a barcode", systemImage: "barcode.viewfinder") { sheet = .scan }
+            Button("Scan a Barcode", systemImage: "barcode.viewfinder") { sheet = .scan }
                 .buttonStyle(.borderedProminent)
-            Button("Search by title") { sheet = .search }
+            Button("Search by Title") { sheet = .search }
         }
     }
 }

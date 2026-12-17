@@ -24,9 +24,10 @@ struct BookPagesView: View {
         _entry = State(initialValue: PageEntry(currentPage: book.currentPage, pageCount: book.pageCount))
     }
 
-    /// Another book that is being timed now. Only one book can be read at a time.
-    private var otherRunningBook: Book? {
-        runningSessions.lazy.compactMap(\.book).first { $0.openLibraryKey != book.openLibraryKey }
+    /// Another book being timed now. Starting a session for this one pauses it.
+    private var bookToBePaused: Book? {
+        guard book.activeSession == nil else { return nil }
+        return runningSessions.first { !$0.isPaused }?.book
     }
 
     var body: some View {
@@ -51,7 +52,7 @@ struct BookPagesView: View {
                 }
                 if book.status != .finished {
                     Section {
-                        let canRead = otherRunningBook == nil && entry.problem == nil
+                        let canRead = entry.problem == nil
                         Button {
                             save()
                             dismiss()
@@ -67,14 +68,14 @@ struct BookPagesView: View {
                         }
                         .disabled(!canRead)
                     } footer: {
-                        if let otherRunningBook {
-                            Text("A session is running for \(otherRunningBook.title). End it before you read this book.")
+                        if let bookToBePaused {
+                            Text("This pauses your session for \(bookToBePaused.title).")
                         }
                     }
                 }
             }
             .animation(.bread, value: entry.problem)
-            .navigationTitle("Your progress")
+            .navigationTitle("Your Progress")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

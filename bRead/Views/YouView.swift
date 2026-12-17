@@ -18,7 +18,7 @@ struct YouView: View {
                         isPickingFile = true
                     } label: {
                         HStack {
-                            Label("Choose an export file", systemImage: "square.and.arrow.down")
+                            Label("Choose an Export File", systemImage: "square.and.arrow.down")
                             if isReading {
                                 Spacer()
                                 ProgressView()
@@ -59,7 +59,7 @@ struct YouView: View {
                 isPresented: Binding(get: { readError != nil }, set: { if !$0 { readError = nil } }),
                 error: readError
             ) { _ in
-                Button("Choose another file") { isPickingFile = true }
+                Button("Choose Another File") { isPickingFile = true }
                 Button("Cancel", role: .cancel) {}
             } message: { error in
                 Text(error.recoverySuggestion ?? "")
@@ -78,7 +78,9 @@ struct YouView: View {
     }
 }
 
+#if DEBUG
 #Preview {
     YouView()
         .modelContainer(PreviewData.container())
 }
+#endif

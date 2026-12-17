@@ -170,11 +170,11 @@ private struct ImportResultSections: View {
 
         if !importer.pending.isEmpty {
             Section {
-                Button(ending == .cancelled ? "Continue" : "Try again", systemImage: "arrow.clockwise") {
+                Button(ending == .cancelled ? "Continue" : "Try Again", systemImage: "arrow.clockwise") {
                     importer.start()
                 }
                 if ending == .connectionLost {
-                    Button("Add without Open Library", systemImage: "plus") {
+                    Button("Add Without Open Library", systemImage: "plus") {
                         importer.addPendingWithoutMatching()
                     }
                 }

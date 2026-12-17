@@ -9,8 +9,8 @@ This file tracks progress through the build order in `README.md`: what is done, 
 | 0 | Dev environment and project setup | ✅ Done | `main` · `fbb5ebe` |
 | 1 | Library screen: search Open Library, add to Currently Reading, save with SwiftData | ✅ Done, tested on iPhone | `main` · `fbb5ebe` |
 | 2 | Scan to add: VisionKit barcode scanner | 🟡 Built, needs a real scan on iPhone | `scan-to-add` |
-| 3 | Reading timer: start/stop sessions, log time and pages | 🟡 Shared base built, screens not started | `mvp-foundation` |
-| 4 | Voice journal + AI notes | ⬜ Not started | |
+| 3 | Reading timer: start/stop sessions, log time and pages | 🟡 Built, needs iPhone testing | `mvp-foundation` |
+| 4 | Voice journal + AI notes | 🟡 Built, needs iPhone testing | `mvp-foundation` |
 | 5 | App locking: Screen Time API (needs paid account) | ⬜ Not started | |
 | 6 | TestFlight (needs paid account) | ⬜ Not started | |
 
@@ -122,9 +122,39 @@ Legend: ✅ done · 🟡 in progress or awaiting testing · ⬜ not started
 
 ---
 
-## Step 3: Reading timer
+## Steps 3 and 4, import and Library
 
-Not started. Plan from the README: start and stop reading sessions on a book, logging the time and the start and end page. No app locking yet.
+**Built and merged 2026-12-17 on branch `mvp-foundation`. Needs testing on the iPhone.**
+
+**What it does**
+- **Reading session:** timer with pause and resume, optional goal, page logging by typing or by photographing the page number. Closing the screen keeps it running. Starting another book pauses the first.
+- **Reflect:** records a voice note (30 s guide, 2 min limit), transcribes it on the device, and drafts a title and points with Apple's on-device model. The reader checks it before saving, and can type instead.
+- **Notes tab:** grouped by week and month, with search, playback, editing, sharing and deleting.
+- **Import:** Goodreads and StoryGraph CSV files, from the You tab.
+- **Library:** leads with the book being read, adds Want to Read and hand-set pages, and confirms before removing a book.
+
+**Fixed after merging**
+- The Release build failed because previews used debug-only sample data.
+- The Library blocked starting a second book, while the timer was built to pause the first.
+- Skip said nothing would be saved, although the reading time already was.
+- Typed notes were labelled as coming from a voice note.
+- Button wording and section names now match across screens.
+
+**How it was checked**
+- All unit tests pass, and Debug and Release both build.
+- An automated tap-through in the Simulator ran the whole loop: add two books, time both, log a page, reflect, find the note by searching, record and play a voice note. Also viewed in dark mode and at the largest text size.
+
+**Still to verify on the iPhone**
+- [ ] Transcribing a real voice note (it failed in the Simulator, which recorded silence)
+- [ ] The AI note from real speech says only what was said
+- [ ] Photographing a page number
+- [ ] The timer is right after the phone was locked
+- [ ] Importing a real Goodreads or StoryGraph file
+- [ ] VoiceOver
+
+**Known gaps**
+- No Lock Screen timer yet: it needs a widget extension target.
+- A skipped reflection can't be added later.
 
 ---
 
@@ -139,3 +169,4 @@ Not started. Plan from the README: start and stop reading sessions on a book, lo
 | 2026-12-15 | Steps 3 and 4, import and Library polish are built in parallel, one git worktree each | Shared models and screen signatures are fixed first, so the branches rarely touch the same files |
 | 2026-12-15 | Sessions store start dates and accumulated time, not a running counter | Time stays right when the app is in the background or killed |
 | 2026-12-15 | Deleting a book deletes its sessions and notes | A note without its book has no context; the Library must confirm first |
+| 2026-12-17 | The serif large title is set on UIKit's navigation bar in `AppDelegate` | A custom SwiftUI title breaks the search field, and setting it in `App.init` loses the accent color |

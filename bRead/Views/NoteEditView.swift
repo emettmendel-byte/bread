@@ -79,9 +79,11 @@ struct NoteEditView: View {
     }
 }
 
+#if DEBUG
 #Preview {
     let container = PreviewData.container()
     let note = try! container.mainContext.fetch(FetchDescriptor<SessionNote>())[0]
     NoteEditView(note: note)
         .modelContainer(container)
 }
+#endif

@@ -42,7 +42,7 @@ struct ReflectView: View {
                             Button("Discard", role: .destructive, action: skip)
                             Button("Keep", role: .cancel) {}
                         } message: {
-                            Text("Nothing will be saved for this session.")
+                            Text("Your reading time and page are already saved.")
                         }
                     }
                     ToolbarItem(placement: .confirmationAction) {

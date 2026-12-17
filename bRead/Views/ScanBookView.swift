@@ -44,7 +44,7 @@ struct ScanBookView: View {
                     ContentUnavailableView(
                         "Scanning isn't available",
                         systemImage: "barcode.viewfinder",
-                        description: Text("Barcode scanning needs a camera. Run bRead on your iPhone to scan, or use search instead.")
+                        description: Text("This device can't scan barcodes. Search for the book by title instead.")
                     )
                 case .denied:
                     ContentUnavailableView {
@@ -58,7 +58,7 @@ struct ScanBookView: View {
                     }
                 }
             }
-            .navigationTitle("Scan a book")
+            .navigationTitle("Scan a Book")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -135,7 +135,7 @@ struct ScanBookView: View {
                 Button {
                     Task { await lookUp(isbn) }
                 } label: {
-                    Text("Try again").frame(maxWidth: .infinity)
+                    Text("Try Again").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
                 scanAnotherButton(prominent: false)
@@ -183,7 +183,7 @@ struct ScanBookView: View {
         let button = Button {
             phase = .scanning
         } label: {
-            Text("Scan another").frame(maxWidth: .infinity)
+            Text("Scan Another").frame(maxWidth: .infinity)
         }
         if prominent {
             button.buttonStyle(.borderedProminent)

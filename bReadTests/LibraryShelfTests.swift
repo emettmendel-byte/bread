@@ -51,6 +51,15 @@ struct LibraryShelfTests {
         #expect(LibraryShelf.ordered([later, running]).first?.title == "running")
     }
 
+    @Test func theBookBeingTimedLeadsOverAPausedOne() throws {
+        let context = try makeContext()
+        let timed = addBook("timed", addedHoursAgo: 90, to: context)
+        let paused = addBook("paused", addedHoursAgo: 80, to: context)
+        addSession(timed, hoursAgo: 10, ended: false, to: context)
+        addSession(paused, hoursAgo: 2, ended: false, to: context).pause(at: now)
+        #expect(LibraryShelf.ordered([paused, timed]).map(\.title) == ["timed", "paused"])
+    }
+
     @Test func leadsWithTheNewestBookWhenNothingWasRead() throws {
         let context = try makeContext()
         let old = addBook("old", addedHoursAgo: 9, to: context)

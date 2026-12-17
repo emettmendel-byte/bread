@@ -311,6 +311,7 @@ struct ReadingSessionView: View {
     }
 }
 
+#if DEBUG
 #Preview {
     let container = PreviewData.container()
     let book = try! container.mainContext.fetch(
@@ -319,3 +320,4 @@ struct ReadingSessionView: View {
     ReadingSessionView(book: book)
         .modelContainer(container)
 }
+#endif
