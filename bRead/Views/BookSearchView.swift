@@ -8,6 +8,7 @@ struct BookSearchView: View {
 
     @State private var query = ""
     @State private var phase: Phase = .idle
+    @State private var addedCount = 0
 
     enum Phase {
         case idle
@@ -30,6 +31,7 @@ struct BookSearchView: View {
                     placement: .navigationBarDrawer(displayMode: .always),
                     prompt: "Title, author or ISBN"
                 )
+                .sensoryFeedback(.success, trigger: addedCount)
                 .task(id: query) { await search() }
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
@@ -81,11 +83,14 @@ struct BookSearchView: View {
             if isAdded {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.title2)
-                    .foregroundStyle(.green)
+                    .symbolRenderingMode(.hierarchical)
+                    .foregroundStyle(.tint)
+                    .transition(.symbolEffect(.appear))
                     .accessibilityLabel("In your library")
             } else {
-                Button("Add to Currently Reading", systemImage: "plus.circle.fill") {
-                    add(result)
+                Menu("Add \(result.title)", systemImage: "plus.circle.fill") {
+                    Button("Currently Reading", systemImage: "book") { add(result, to: .reading) }
+                    Button("Want to Read", systemImage: "bookmark") { add(result, to: .wantToRead) }
                 }
                 .labelStyle(.iconOnly)
                 .font(.title2)
@@ -94,11 +99,14 @@ struct BookSearchView: View {
         }
     }
 
-    private func add(_ result: BookSearchResult) {
+    private func add(_ result: BookSearchResult, to status: ReadingStatus) {
         guard !keysInLibrary.contains(result.key) else { return }
-        withAnimation {
-            context.insert(Book(result: result))
+        let book = Book(result: result)
+        book.status = status
+        withAnimation(.bread) {
+            context.insert(book)
         }
+        addedCount += 1
     }
 
     private func search(debounce: Bool = true) async {
