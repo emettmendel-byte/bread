@@ -1,179 +1,272 @@
-# bRead implementation log
+# Implementation plans
 
-This file tracks progress through the build order in `README.md`: what is done, how it was checked, what's left, and why things were built the way they were. Update it at the end of each step.
+One plan for each entry in `task_list.md`, under the same ID. Write the plan before the code, and change it when the plan changes while building, so it always says what is really being done.
 
-## Status
+- **Plan status:** `draft` (open questions left) · `approved` · `in progress` · `done`
+- Steps are small enough that each one ends in something you can check.
+- Name real files and functions. A plan that names files that don't exist is worse than no plan.
 
-| # | Step | Status | Branch / commit |
-|---|---|---|---|
-| 0 | Dev environment and project setup | ✅ Done | `main` · `fbb5ebe` |
-| 1 | Library screen: search Open Library, add to Currently Reading, save with SwiftData | ✅ Done, tested on iPhone | `main` · `fbb5ebe` |
-| 2 | Scan to add: VisionKit barcode scanner | 🟡 Built, needs a real scan on iPhone | `scan-to-add` |
-| 3 | Reading timer: start/stop sessions, log time and pages | 🟡 Built, needs iPhone testing | `mvp-foundation` |
-| 4 | Voice journal + AI notes | 🟡 Built, needs iPhone testing | `mvp-foundation` |
-| 5 | App locking: Screen Time API (needs paid account) | ⬜ Not started | |
-| 6 | TestFlight (needs paid account) | ⬜ Not started | |
+## Plans
 
-Legend: ✅ done · 🟡 in progress or awaiting testing · ⬜ not started
+<!-- Newest last. Copy a template from the bottom. -->
 
----
+### F-002 · Scan to add
+**Plan status:** done · checked on the iPhone by Emett on 2026-12-22
 
-## Step 0: Dev environment and project setup
+**Goal:** scanning a real book's barcode adds it to Currently Reading.
 
-**Done 2026-12-11.**
+**Not in scope:** books with no ISBN barcode (mostly older books) are added by search; a whole shelf from one photo is F-012.
 
-- **Mac:** M4 Pro (Apple silicon). **Xcode 27.2** from the App Store, with the iOS 27.2 Simulator runtime.
-- **Signing:** free Apple ID "Personal Team" (`DEVELOPMENT_TEAM = CPJZ6A223J`). No $99 account.
-- **Test device:** iPhone 16 Pro ("MettPhone"), iOS 26.6.2, Developer Mode on, developer certificate trusted in Settings.
-- **Project:** `bRead.xcodeproj`, written by hand rather than from Xcode's New Project dialog.
-  - Uses file-system synchronized groups, so new files under `bRead/` or `bReadTests/` are picked up automatically.
-  - iOS 26.0 deployment target, iPhone only, Swift 6 with `MainActor` default isolation.
-  - Bundle ID `com.emettmendel.bread`. Unit tests use Swift Testing.
+**Steps**
+- [x] 1. Build it
+- [x] 2. Checks by hand on the iPhone, below
 
-**Problems hit and fixes**
-- `sudo xcode-select` can't be run through Claude Code's `!` prefix because it needs a password. Run it in Terminal.app instead.
-- "Your team has no devices from which to generate a provisioning profile": a free team only creates a signing profile for a connected iPhone. Fixed by building for the phone with `-allowProvisioningUpdates`, which registered the device.
-- "Untrusted Developer" on first launch: trust the certificate in Settings → General → VPN & Device Management.
+**Checks by hand**
+- [x] Camera permission prompt appears on first open
+- [x] Scanning a real book barcode finds the book
+- [x] Adding from the scanner shows the book in Currently Reading
+- [x] Scanning a book already in the library shows "Already in your library"
+- [x] Non-book barcodes are ignored
 
-**Limits of the free account**
-- Device installs stop opening after 7 days. Rebuild from Xcode to reinstall.
-- No Screen Time / Family Controls, push notifications or TestFlight until the paid account (step 5).
+**Done when:** every check above passes on the iPhone.
 
----
+### F-003 · Reading session
+**Plan status:** done · checked on the iPhone by Emett on 2026-12-22
 
-## Step 1: Library screen
+**Goal:** a timed session with page logging works on the phone.
 
-**Done 2026-12-11. Commit `fbb5ebe` on `main`.**
+**Steps**
+- [x] 1. Build it
+- [x] 2. Checks by hand on the iPhone, below
 
-**What it does**
-- The Library has Currently Reading and Finished sections, and an empty state when there are no books.
-- The **+** button opens a search sheet that queries Open Library by title, author or ISBN as you type, waiting 0.4 s after the last keystroke.
-- **⊕** adds a result to Currently Reading. It turns into a checkmark if the book is already in the library, so the same book can't be added twice.
-- Swipe right to mark a book Finished or move it back to Currently Reading. Swipe left to remove it.
-- Books persist across launches via SwiftData.
+**Checks by hand**
+- [x] Photographing a page number
+- [x] The timer is right after the phone was locked
+- [x] VoiceOver on these screens
+
+**Done when:** every check above passes on the iPhone.
+
+### F-004 · Reflect: voice journal and AI notes
+**Plan status:** done · checked on the iPhone by Emett on 2026-12-22
+
+**Goal:** a spoken reflection becomes an accurate dated note.
+
+**Steps**
+- [x] 1. Build it
+- [x] 2. Checks by hand on the iPhone, below
+
+**Checks by hand**
+- [x] Transcribing a real voice note (it failed in the Simulator, which recorded silence)
+- [x] The AI note from real speech says only what was said
+- [x] Typing a reflection writes the title and thoughts with the AI
+- [x] Redo Note, from the words and from a new recording
+- [x] VoiceOver on these screens
+
+**Done when:** every check above passes on the iPhone.
+
+### F-005 · Notes tab
+**Plan status:** done · checked on the iPhone by Emett on 2026-12-22
+
+**Goal:** notes are easy to find, play and manage on the phone.
+
+**Steps**
+- [x] 1. Build it
+- [x] 2. Checks by hand on the iPhone, below
+
+**Checks by hand**
+- [x] Playing a real voice note: sound, with the silent switch on, unplugging headphones, during a call
+- [x] Swipe to delete, edit, share and pull-down search by hand
+- [x] VoiceOver on these screens
+
+**Done when:** every check above passes on the iPhone.
+
+### F-006 · Import from Goodreads and StoryGraph
+**Plan status:** done · checked on the iPhone by Emett on 2026-12-22
+
+**Goal:** a real export imports correctly.
+
+**Steps**
+- [x] 1. Build it
+- [x] 2. Checks by hand on the iPhone, below
+
+**Checks by hand**
+- [x] Importing a real Goodreads or StoryGraph file
+- [x] VoiceOver on these screens
+
+**Done when:** every check above passes on the iPhone.
+
+### F-007 · Library: last-read book, Want to Read, pages
+**Plan status:** done · checked on the iPhone by Emett on 2026-12-22
+
+**Goal:** the Library changes work on the phone.
+
+**Steps**
+- [x] 1. Build it
+- [x] 2. Checks by hand on the iPhone, below
+
+**Checks by hand**
+- [x] Want to Read, hand-set pages and remove-with-confirmation by hand
+- [x] The keyboard Done button on the session's page field and the Library's page sheet
+- [x] VoiceOver on these screens
+
+**Done when:** every check above passes on the iPhone.
+
+### F-008 · Reflect on a skipped session later
+**Plan status:** done · checked on the iPhone by Emett on 2026-12-22
+
+**Goal:** a skipped session can be reflected on later.
+
+**Steps**
+- [x] 1. Build it
+- [x] 2. Checks by hand on the iPhone, below
+
+**Checks by hand**
+- [x] Skip a reflection, then add it from Not Reflected Yet (Simulator UI test, 2026-12-22)
+- [x] The same on the iPhone
+- [x] VoiceOver on these screens
+
+**Done when:** every check above passes on the iPhone.
+
+### E-001 · AI note copies the transcript on the iPhone
+**Plan status:** done · checked on the iPhone by Emett on 2026-12-22
+
+**Cause:** the iPhone's on-device model (iOS 26.6) is older than the Mac's and returned the transcript as the title and as points. Nothing checked the model's output for copying.
+
+**Fix:** in `bRead/Services/NoteSummarizer.swift`, `NoteWriter.write` checks the draft with `isCopied` (title over `maxTitleWords` = 10, a point covering at least 80% of the transcript's words, or repeated points). If it's copied, it asks again with `strictInstructions` and uses that answer only if it isn't copied too. Points then go through `tidied` (spoken filler removed), the grounding filter and `isSameThought` to drop repeats. A title that is too long or not grounded falls back to the default.
 
 **Files**
-- `bRead/Models/Book.swift`: the SwiftData model, unique on Open Library work key. Status is stored as a raw string so `#Predicate` can filter on it.
-- `bRead/Services/OpenLibrary.swift`: the search client. No API key; User-Agent `bRead/0.1 (iOS)`, with no personal details.
-- `bRead/Views/LibraryView.swift`, `BookSearchView.swift`, `BookCover.swift`
+- Change: `bRead/Services/NoteSummarizer.swift`, `bReadTests/ReflectTests.swift`
 
-**How it was checked**
-- 5 unit tests: decoding, URL building, status changes.
-- A live Open Library request matched the decoded shape.
-- Launched in the Simulator.
-- On the iPhone, search, add, finish and persistence across relaunch all work (confirmed by Emett).
+**Steps**
+- [x] 1. Tests for a copied draft, a good draft, and filler
+- [x] 2. Fix it
+- [x] 3. The new tests and the full suite pass
+- [x] 4. A voice note on the iPhone no longer copies the transcript
 
----
+**Could break:** a short reflection whose one point is most of what was said may be asked for twice; it's still kept if the second answer is no better.
 
-## Step 2: Scan to add
+**Done when:** step 4 passes on the iPhone.
 
-**Built 2026-12-11 on branch `scan-to-add`. Needs a real-camera test.**
+### F-013 · Reading stats and focus
+**Plan status:** draft · **Size:** M (a session) for parts A–C; part D waits on F-010
 
-**What it does**
-- The barcode button in the Library toolbar (or "Scan a barcode" in the empty state) opens a live camera scanner.
-- It recognizes EAN-13 barcodes and keeps only ISBNs: 978/979 prefix with a valid check digit. Sheet-music codes (979-0) and product barcodes are ignored.
-- It looks the ISBN up on Open Library (`search.json?isbn=`) and shows the book in a card at the bottom. From there you can **Add to Currently Reading**, then **Scan another** or **Done**.
-- The exact scanned ISBN is saved on the book, which is useful later for page tracking and borrow/buy links.
-- **Handled cases:**
-  - book already in library
-  - ISBN not on Open Library
-  - network failure (with Try again)
-  - camera permission denied (with Open Settings)
-  - no camera, such as the Simulator (with an explanation)
-- Success and warning haptics fire when a book is found or not found.
+**Goal:** the You tab shows how much and when the reader reads, and their streak, worked out from saved sessions, with charts that read well in light, dark, large text and VoiceOver.
+
+**Not in scope:**
+- Blocked-app attempts (part D) until F-010 app locking is built; it needs the paid account and Family Controls approval.
+- Goals, reminders, sharing a stats card, the year-in-reading wrap (README "Later").
+- Stats from imported books beyond their finish dates: imports bring no sessions.
+
+**Approach:**
+- All numbers come from one pure, testable type, `ReadingStats` in `bRead/Services/ReadingStats.swift`, built from `[ReadingSession]` and `[Book]` with injected `now` and `calendar`, the same pattern as `NoteFormatting.group` and `LibraryShelf.lastReadLine`. Views only display it.
+- Time uses `ReadingSession.duration(at:)`, so pauses are already left out. Only ended sessions count (`endedAt != nil`); a session in progress shows up once it ends.
+- Pages for a session are `endPage - startPage` when both are set and the result is positive; otherwise the session adds time but no pages.
+- A session belongs to the day it started, in the reader's calendar. A streak day is a day with at least one minute of reading. The current streak still counts if today has no reading yet but yesterday did.
+- Books finished per month come from `Book.finishedAt`, which includes imported books (F-006 keeps their read dates).
+- UI: a **Reading** section at the top of the You tab, above Import, with plain rows (this week's time, current streak) and a NavigationLink to a `StatsView` list screen. The stats screen has a Week / Month / Year picker, a bar chart of minutes per day (per month for Year), a chart of when in the day you read, books finished per month, and totals. No made-up numbers: with no sessions, `ContentUnavailableView` explains that stats appear after the first session.
+- Swift Charts `BarMark`s with the accent color, `.accessibilityLabel`/`.accessibilityValue` on each mark, and `chartXSelection` to read a bar's value.
+
+**Assumptions:**
+- Stats live in the You tab, not a fourth tab: `RootView` stays as it is.
+- A minute of reading is the threshold for a streak day, matching F-008's one-minute rule for sessions worth reflecting on.
+- A session that crosses midnight counts entirely on its start day.
+- Week starts follow the reader's locale (`Calendar.current`).
+- Time of day is grouped into four parts (morning 5–12, afternoon 12–17, evening 17–22, night 22–5) rather than 24 hourly bars, so it reads at large text sizes.
 
 **Files**
-- `bRead/Services/ISBN.swift`: ISBN-13 extraction and EAN-13 checksum
-- `bRead/Views/BarcodeScannerView.swift`: SwiftUI wrapper around VisionKit `DataScannerViewController`
-- `bRead/Views/ScanBookView.swift`: the scanning flow and its states
-- `OpenLibrary.lookup(isbn:)` was added; `Book(result:isbn:)` keeps the scanned ISBN.
-- `NSCameraUsageDescription` was added to the generated Info.plist.
+- New: `bRead/Services/ReadingStats.swift`: totals, per-day and per-month buckets, time-of-day buckets, streaks
+- New: `bRead/Views/Stats/StatsView.swift`: the stats screen and its range picker
+- New: `bRead/Views/Stats/StatsCharts.swift`: the reading-time, time-of-day and finished-books charts
+- New: `bReadTests/ReadingStatsTests.swift`
+- Change: `bRead/Views/YouView.swift`: the Reading section and link
+- Change: `bRead/Views/PreviewData.swift`: sessions spread over several weeks so previews and screenshots have shape
+- Don't touch: `bRead/Models/` (no new stored fields are needed)
 
-**How it was checked**
-- 16 unit tests pass, including ISBN accept/reject cases and the ISBN lookup URL.
-- A live Open Library ISBN lookup returned the expected book.
-- Installed and launched on the iPhone.
+**Steps**
+- Part A · numbers
+  - [ ] 1. `ReadingStats` with totals and minutes per day and per month; tests pass
+  - [ ] 2. Streaks (current and longest) and time-of-day buckets; tests pass
+  - [ ] 3. Books finished per month from `finishedAt`; tests pass
+- Part B · screens
+  - [ ] 4. `PreviewData` gains several weeks of sessions
+  - [ ] 5. `StatsView` with the range picker, totals and the empty state; preview renders
+  - [ ] 6. The three charts with accessibility labels and bar selection; preview renders
+  - [ ] 7. The Reading section and link in `YouView`; full test suite passes
+- Part C · checks
+  - [ ] 8. Simulator screenshots in light, dark and the largest text size, with sample sessions and with none
+- Part D · blocked-app attempts (after F-010)
+  - [ ] 9. Record shield events from the F-010 `ShieldActionDelegate` extension into App Group storage, and show a count per day in `StatsView`
 
-**Still to verify on the iPhone**
-- [ ] Camera permission prompt appears on first open
-- [ ] Scanning a real book barcode finds the book
-- [ ] Adding from the scanner shows the book in Currently Reading
-- [ ] Scanning a book already in the library shows "Already in your library"
-- [ ] Non-book barcodes are ignored
+**Tests:** in `bReadTests/ReadingStatsTests.swift`, with a fixed `now` and a fixed-time-zone Gregorian calendar:
+- Paused time is left out, and sessions in progress are ignored
+- Pages: both set, one missing, end before start
+- Per-day buckets including days with no reading, a session across midnight, and a week start from the locale
+- Streaks: none, today only, through yesterday, broken by a gap, sessions under a minute, a time-zone change between days
+- Time-of-day boundaries (4:59, 5:00, 21:59, 22:00)
+- Finished per month, including imported books with no sessions and books with no `finishedAt`
 
-**Known gaps**
-- Books with no ISBN barcode (mostly older books) must be added by search.
-- "Add a whole shelf from one photo of the spines" (README) is not built. It's a later addition, not part of the MVP step.
+**Checks by hand:**
+- [ ] The numbers match a week of real reading on the iPhone
+- [ ] VoiceOver reads each chart's bars and the streak
+- [ ] Charts stay readable at the largest accessibility text size
 
----
+**Risks and open questions:**
+- Open: should stats live in the You tab (the default above) or a tab of their own?
+- Part D may not count every attempt: from what I found, `ShieldActionDelegate` runs only when the reader taps a button on the shield, not every time the shield appears, and developers report shield tokens that don't match the stored ones. Counting from `ShieldConfigurationDataSource` may count refreshes, not attempts. Both need testing on a device under F-010.
+- Many years of sessions: `ReadingStats` works on everything fetched; if it gets slow, fetch only the chosen range with a `#Predicate` on `startedAt`.
 
-## Shared base for steps 3 and 4
-
-**Built 2026-12-15 on branch `mvp-foundation`.** Lets five tasks run in parallel; the briefs are in `docs/tasks/`.
-
-- Models: `ReadingSession`, `SessionNote`, and `Book` gained `currentPage`, `sessions` and a Want to Read status.
-- Library / Notes / You tab bar, with placeholder screens for the unbuilt parts.
-- `VoiceNoteStore`, the app accent color, microphone and speech permission strings, and preview data.
-- Mockups are in `docs/mockups/`.
-
-**How it was checked**
-- All unit tests pass, including new ones for pauses, page logging and cascade deletes.
-- In the Simulator, a library saved by the previous version opens in this one with its book intact.
-
----
-
-## Steps 3 and 4, import and Library
-
-**Built and merged 2026-12-17 on branch `mvp-foundation`. Needs testing on the iPhone.**
-
-**What it does**
-- **Reading session:** timer with pause and resume, optional goal, page logging by typing or by photographing the page number. Closing the screen keeps it running. Starting another book pauses the first.
-- **Reflect:** records a voice note (30 s guide, 2 min limit), transcribes it on the device, and drafts a title and points with Apple's on-device model. The reader checks it before saving, and can type instead.
-- **Notes tab:** grouped by week and month, with search, playback, editing, sharing and deleting.
-- **Import:** Goodreads and StoryGraph CSV files, from the You tab.
-- **Library:** leads with the book being read, adds Want to Read and hand-set pages, and confirms before removing a book.
-
-**Fixed after merging**
-- The Release build failed because previews used debug-only sample data.
-- The Library blocked starting a second book, while the timer was built to pause the first.
-- Skip said nothing would be saved, although the reading time already was.
-- Typed notes were labelled as coming from a voice note.
-- Button wording and section names now match across screens.
-
-**Added after first iPhone testing (2026-12-22)**
-- The AI note is checked for copying: on iOS 26.6 the older on-device model returned the transcript as the title and twice as a point. The app now asks again with stricter instructions, drops repeated points, rejects titles over 10 words, and removes spoken filler.
-- Typing a reflection now writes the title and thoughts with the AI too, the same as a voice note. Writing them by hand is still an option.
-- **Not Reflected Yet** in the Notes tab lists sessions from the last 14 days that have no note, so a skipped reflection can be added later.
-- **Redo Note** in a note's menu writes the note again from its transcript or typed text, or from a new recording. It keeps the note's date and its recording unless the reader records again.
-- The Library's page sheet has a keyboard Done button, like the session screen.
-
-**How it was checked**
-- All unit tests pass, and Debug and Release both build.
-- An automated tap-through in the Simulator ran the whole loop: add two books, time both, log a page, reflect, find the note by searching, record and play a voice note. Also viewed in dark mode and at the largest text size.
-
-**Still to verify on the iPhone**
-- [ ] Transcribing a real voice note (it failed in the Simulator, which recorded silence)
-- [ ] The AI note from real speech says only what was said
-- [ ] Photographing a page number
-- [ ] The timer is right after the phone was locked
-- [ ] Importing a real Goodreads or StoryGraph file
-- [ ] VoiceOver
-
-**Known gaps**
-- No Lock Screen timer yet: it needs a widget extension target.
+**Done when:** steps 1–8 are done, the suite passes, and the checks by hand pass on the iPhone. Step 9 moves to done with F-010.
 
 ---
 
-## Decisions
+## Templates
 
-| Date | Decision | Why |
-|---|---|---|
-| 2026-12-11 | iOS 26.0 minimum | Apple Foundation Models (step 4, on-device AI notes) requires iOS 26 |
-| 2026-12-11 | Hand-written Xcode project with synchronized folders | Can be created and built from the command line; no project-file edits when adding files |
-| 2026-12-11 | Books keyed by Open Library work key, not ISBN | One work has many editions and ISBNs; this prevents duplicates of the same book |
-| 2026-12-11 | Each build step on its own branch | Keeps `main` working; merge once a step is tested on the iPhone |
-| 2026-12-15 | Steps 3 and 4, import and Library polish are built in parallel, one git worktree each | Shared models and screen signatures are fixed first, so the branches rarely touch the same files |
-| 2026-12-15 | Sessions store start dates and accumulated time, not a running counter | Time stays right when the app is in the background or killed |
-| 2026-12-15 | Deleting a book deletes its sessions and notes | A note without its book has no context; the Library must confirm first |
-| 2026-12-22 | Not Reflected Yet shows only the last 14 days and sessions of at least a minute | Older or accidental sessions would otherwise pile up with no way to dismiss them |
-| 2026-12-17 | The serif large title is set on UIKit's navigation bar in `AppDelegate` | A custom SwiftUI title breaks the search field, and setting it in `App.init` loses the accent color |
+### F-000 · Feature name
+**Plan status:** draft · **Size:** S (under an hour) / M (a session) / L (several sessions or tabs)
+
+**Goal:** what is true when this is done.
+
+**Not in scope:** what not to build now.
+
+**Approach:** how it works and why it's built this way. Mention anything reused.
+
+**Assumptions:** defaults picked without asking.
+
+**Files**
+- Change: `path`: why
+- New: `path`: what it holds
+- Don't touch: `path`
+
+**Steps**
+- [ ] 1.
+- [ ] 2.
+
+**Tests:** what is checked automatically, and where the tests live.
+
+**Checks by hand:** what needs a person, a real device or a live service.
+
+**Risks and open questions:**
+
+**Done when:**
+
+### E-000 · What goes wrong
+**Plan status:** draft · **Size:** S / M / L
+
+**Cause:** confirmed or suspected. Point at `file:line` and give the evidence. If suspected, say what would confirm it.
+
+**Reproduce:** the failing test to write, or the steps when it can't be automated.
+
+**Fix:** what changes and why that fixes the cause, not just the symptom.
+
+**Files**
+- Change: `path`
+
+**Steps**
+- [ ] 1. Write a test that fails because of this error
+- [ ] 2. Fix it
+- [ ] 3. The new test and the full suite pass
+- [ ] 4. The original steps no longer reproduce it
+
+**Could break:** other code that depends on what changes.
+
+**Done when:**

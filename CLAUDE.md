@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-bRead is an early-stage iOS app. Build steps 1 (Library screen) and 2 (barcode scanning) are done. `README.md` is the product spec. `implementation.md` tracks progress through the build order: keep its status table, per-step notes and decisions log up to date at the end of each step.
+bRead is an early-stage iOS app. Build steps 1 to 4 (Library, barcode scanning, reading timer, Reflect) are done and checked on the iPhone, on `mvp-foundation` (not yet merged into `main`). `README.md` is the product spec. Work is tracked in `task_list.md`, `implementation.md` and `progress.md` (see Task tracking below).
 
 ## Project layout
 
@@ -80,3 +80,19 @@ Build every view as a native iOS application following Apple Human Interface Gui
 - **Spring physics:** Use interactive spring animations (`.spring(response: 0.35, dampingFraction: 0.8)`) instead of linear `.easeInOut` transitions. Stagger list/card appearances by 30–50ms rather than animating everything simultaneously.
 - **Tactile feedback:** Attach `.sensoryFeedback(.impact(weight: .light), trigger:)` or `.selection` feedback to primary toggles, confirmations, and destructive actions.
 - **No lazy secondary screens:** Apply the exact same polish to empty states (using native `ContentUnavailableView`), loading states, error alerts, and Settings sheets as the main screen. Never generate fake placeholder stats, dummy testimonials, or generic "AI marketing" copy.
+
+## Task tracking
+
+Work is tracked in three files at the repo root:
+- `task_list.md`: features (`F-001`) and errors (`E-001`), each with a status and priority.
+- `implementation.md`: the plan for each entry, under the same ID.
+- `progress.md`: what was done and how it was checked, newest first, plus the decisions log.
+
+Skills: `/create-feature`, `/fix-error`, `/delegate <ID> [tabs]`, `/update-docs`, and `/pm` for a status overview.
+
+In every session:
+- Before working on an entry, read it in `task_list.md` and its plan in `implementation.md`.
+- Before building anything bigger than a small fix that isn't in `task_list.md`, add it as an entry or ask whether to.
+- If the plan changes while building, update its `implementation.md` entry.
+- When a piece of work ends, run `/update-docs`, or update the three files the same way.
+- An error found while doing something else gets its own `E-` entry instead of a silent fix inside another change.
