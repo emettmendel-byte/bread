@@ -8,6 +8,7 @@ struct NoteDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var isEditing = false
+    @State private var redoing: ReadingSession?
     @State private var isConfirmingDelete = false
     @State private var deleteFailed = false
     @State private var deleteCount = 0
@@ -41,6 +42,9 @@ struct NoteDetailView: View {
             ToolbarItem(placement: .primaryAction) { menu }
         }
         .sheet(isPresented: $isEditing) { NoteEditView(note: note) }
+        .sheet(item: $redoing) { session in
+            ReflectView(session: session, redoing: note)
+        }
         .alert("Couldn't delete the note", isPresented: $deleteFailed) {} message: {
             Text("Your note is still here. Try again.")
         }
@@ -54,6 +58,9 @@ struct NoteDetailView: View {
                 preview: SharePreview(note.displayTitle)
             )
             Button("Edit", systemImage: "pencil") { isEditing = true }
+            if let session = note.session, !session.isActive {
+                Button("Redo Note", systemImage: "arrow.counterclockwise") { redoing = session }
+            }
             Divider()
             Button("Delete", systemImage: "trash", role: .destructive) { isConfirmingDelete = true }
         }

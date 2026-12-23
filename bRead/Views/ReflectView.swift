@@ -1,8 +1,8 @@
 import SwiftData
 import SwiftUI
 
-/// Records a voice note about an ended session and saves it as a `SessionNote`.
-/// Present with `.sheet`; it dismisses itself on Skip or Done.
+/// Records or types the reader's thoughts about an ended session and saves them as a `SessionNote`,
+/// or redoes a saved note. Present with `.sheet`; it dismisses itself on Skip or Done.
 struct ReflectView: View {
     let session: ReadingSession
     @State private var model: ReflectModel
@@ -17,6 +17,11 @@ struct ReflectView: View {
         self.init(session: session, model: ReflectModel())
     }
 
+    /// Redoes `note`, which belongs to `session`.
+    init(session: ReadingSession, redoing note: SessionNote) {
+        self.init(session: session, model: ReflectModel(editing: note))
+    }
+
     /// Tests and previews pass a model with fake services.
     init(session: ReadingSession, model: ReflectModel) {
         self.session = session
@@ -28,21 +33,24 @@ struct ReflectView: View {
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Color(.systemGroupedBackground))
-                .navigationTitle("Reflect")
+                .navigationTitle(model.isRedo ? "Redo Note" : "Reflect")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Skip") {
+                        Button(model.isRedo ? "Cancel" : "Skip") {
                             if model.hasSomethingToLose { isConfirmingSkip = true } else { skip() }
                         }
                         .confirmationDialog(
-                            model.recording == nil ? "Discard this note?" : "Discard this voice note?",
+                            model.isRedo ? "Discard your changes?"
+                                : model.recording == nil ? "Discard this note?" : "Discard this voice note?",
                             isPresented: $isConfirmingSkip, titleVisibility: .visible
                         ) {
-                            Button("Discard", role: .destructive, action: skip)
+                            Button(model.isRedo ? "Discard Changes" : "Discard", role: .destructive, action: skip)
                             Button("Keep", role: .cancel) {}
                         } message: {
-                            Text("Your reading time and page are already saved.")
+                            Text(model.isRedo
+                                ? "Your note stays as it was saved."
+                                : "Your reading time and page are already saved.")
                         }
                     }
                     ToolbarItem(placement: .confirmationAction) {
@@ -93,6 +101,8 @@ struct ReflectView: View {
                 title: "Turning it into a note…", detail: nil, fraction: nil,
                 typeInstead: model.typeInstead
             )
+        case .typing:
+            ReflectTypingView(model: model)
         case .review:
             ReflectReviewView(model: model)
         case .microphoneDenied:

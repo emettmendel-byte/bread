@@ -81,6 +81,10 @@ struct BookPagesView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") { focus = nil }
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
                         save()

@@ -54,7 +54,7 @@ struct ReflectReviewView: View {
                 .focused($focus, equals: .transcript)
                 if model.canRewriteNote {
                     Button(
-                        model.outcome == nil ? "Write Note from This" : "Rewrite Note from This",
+                        model.outcome == nil && !model.isRedo ? "Write Note from This" : "Rewrite Note from This",
                         systemImage: "text.badge.checkmark"
                     ) {
                         focus = nil
@@ -62,14 +62,20 @@ struct ReflectReviewView: View {
                     }
                 }
             } header: {
-                Text(model.recording == nil ? "In Your Words" : "Transcript")
+                Text(model.hasAudio ? "Transcript" : "In Your Words")
             } footer: {
-                if model.recording != nil, model.transcriptProblem == nil { Text("Transcribed on your iPhone. Fix anything it misheard.") }
+                if model.isRedo, model.canRewriteNote {
+                    Text("Edit what you \(model.hasAudio ? "said" : "wrote"), then rewrite the note from it, or record again.")
+                } else if model.hasAudio, model.transcriptProblem == nil {
+                    Text("Transcribed on your iPhone. Fix anything it misheard.")
+                }
             }
 
             Section {
-                if let recording = model.recording {
-                    LabeledContent("Recording", value: clock(recording.seconds))
+                if model.hasAudio {
+                    if let seconds = model.audioSeconds {
+                        LabeledContent("Recording", value: clock(seconds))
+                    }
                     Button("Record Again", systemImage: "arrow.counterclockwise") {
                         isConfirmingRestart = true
                     }
@@ -80,19 +86,21 @@ struct ReflectReviewView: View {
                 }
             }
             .confirmationDialog(
-                model.recording == nil ? "Discard this note?" : "Discard this voice note?",
+                model.hasAudio ? "Discard this voice note?" : "Discard this note?",
                 isPresented: $isConfirmingRestart, titleVisibility: .visible
             ) {
                 Button("Discard and Record", role: .destructive, action: recordAgain)
                 Button("Keep", role: .cancel) {}
             } message: {
-                Text("The note you have now will be deleted.")
+                Text(model.isRedo
+                    ? "Your saved note is only replaced when you tap Done."
+                    : "The note you have now will be deleted.")
             }
         }
         .scrollDismissesKeyboard(.interactively)
         .onAppear {
             // Typing from scratch: go straight to the keyboard.
-            if model.recording == nil, model.transcript.isEmpty { focus = .transcript }
+            if !model.hasAudio, model.transcript.isEmpty { focus = .transcript }
         }
     }
 
@@ -129,7 +137,7 @@ struct ReflectReviewView: View {
         case .failed:
             "Points couldn't be written this time, so the title is your first words."
         case .written:
-            "Written on your iPhone from what you said. Check that it's right."
+            "Written on your iPhone from what you \(model.hasAudio ? "said" : "wrote"). Check that it's right."
         case .tooShort, nil:
             nil
         }

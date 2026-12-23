@@ -140,6 +140,13 @@ Legend: ✅ done · 🟡 in progress or awaiting testing · ⬜ not started
 - Typed notes were labelled as coming from a voice note.
 - Button wording and section names now match across screens.
 
+**Added after first iPhone testing (2026-12-22)**
+- The AI note is checked for copying: on iOS 26.6 the older on-device model returned the transcript as the title and twice as a point. The app now asks again with stricter instructions, drops repeated points, rejects titles over 10 words, and removes spoken filler.
+- Typing a reflection now writes the title and thoughts with the AI too, the same as a voice note. Writing them by hand is still an option.
+- **Not Reflected Yet** in the Notes tab lists sessions from the last 14 days that have no note, so a skipped reflection can be added later.
+- **Redo Note** in a note's menu writes the note again from its transcript or typed text, or from a new recording. It keeps the note's date and its recording unless the reader records again.
+- The Library's page sheet has a keyboard Done button, like the session screen.
+
 **How it was checked**
 - All unit tests pass, and Debug and Release both build.
 - An automated tap-through in the Simulator ran the whole loop: add two books, time both, log a page, reflect, find the note by searching, record and play a voice note. Also viewed in dark mode and at the largest text size.
@@ -154,7 +161,6 @@ Legend: ✅ done · 🟡 in progress or awaiting testing · ⬜ not started
 
 **Known gaps**
 - No Lock Screen timer yet: it needs a widget extension target.
-- A skipped reflection can't be added later.
 
 ---
 
@@ -169,4 +175,5 @@ Legend: ✅ done · 🟡 in progress or awaiting testing · ⬜ not started
 | 2026-12-15 | Steps 3 and 4, import and Library polish are built in parallel, one git worktree each | Shared models and screen signatures are fixed first, so the branches rarely touch the same files |
 | 2026-12-15 | Sessions store start dates and accumulated time, not a running counter | Time stays right when the app is in the background or killed |
 | 2026-12-15 | Deleting a book deletes its sessions and notes | A note without its book has no context; the Library must confirm first |
+| 2026-12-22 | Not Reflected Yet shows only the last 14 days and sessions of at least a minute | Older or accidental sessions would otherwise pile up with no way to dismiss them |
 | 2026-12-17 | The serif large title is set on UIKit's navigation bar in `AppDelegate` | A custom SwiftUI title breaks the search field, and setting it in `App.init` loses the accent color |

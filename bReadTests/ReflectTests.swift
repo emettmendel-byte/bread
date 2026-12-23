@@ -351,12 +351,111 @@ struct ReflectModelTests {
         model.startRecording()
         try await wait(for: .microphoneDenied, in: model)
         model.typeInstead()
-        #expect(!model.canSave)
+        #expect(model.phase == .typing)
+        #expect(!model.canSave && !model.canWriteNote)
         model.transcript = "I want to reread the ending"
+        model.writeItMyself()
         #expect(model.canSave && model.canRewriteNote)
         try model.save(for: session, in: context)
         #expect(session.note?.title == "I want to reread the ending")
         #expect(session.note?.audioFileName == nil)
+    }
+
+    @Test func typedThoughtsAreWrittenIntoANote() async throws {
+        let (context, session) = try makeSession()
+        let model = makeModel()
+        model.typeInstead()
+        #expect(model.phase == .typing)
+        model.transcript = "I didn't expect to feel bad for the Harkonnen side at all, honestly."
+        model.writeNote()
+        try await wait(for: .review, in: model)
+        #expect(model.title == "Less free, not more")
+        #expect(model.points.map(\.text) == ["You felt for the other side."])
+        try model.save(for: session, in: context)
+        #expect(session.note?.transcript == "I didn't expect to feel bad for the Harkonnen side at all, honestly.")
+        #expect(session.note?.audioFileName == nil)
+        #expect(recorder.urls.isEmpty)
+    }
+
+    @Test func redoingANoteRewritesItAndKeepsItsRecordingAndDate() async throws {
+        let (context, session) = try makeSession()
+        let first = makeModel()
+        try await record(first)
+        try first.save(for: session, in: context)
+        let note = try #require(session.note)
+        note.title = "Typed by hand"
+        note.points = []
+        let date = Date(timeIntervalSince1970: 1_000_000)
+        note.createdAt = date
+        let audio = try #require(note.audioURL)
+
+        let redo = ReflectModel(
+            editing: note, recorder: recorder, transcriber: FakeTranscriber(), summarizer: FakeSummarizer()
+        )
+        #expect(redo.isRedo && redo.phase == .review && redo.hasAudio)
+        #expect(!redo.hasSomethingToLose)
+        #expect(redo.canRewriteNote)
+        redo.rewriteNote()
+        for _ in 0..<500 where redo.title != "Less free, not more" { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(redo.title == "Less free, not more")
+        #expect(redo.hasSomethingToLose)
+        try redo.save(for: session, in: context)
+
+        #expect(try context.fetchCount(FetchDescriptor<SessionNote>()) == 1)
+        #expect(note.title == "Less free, not more")
+        #expect(note.points == ["You felt for the other side."])
+        #expect(note.createdAt == date)
+        #expect(note.audioURL == audio)
+        #expect(note.audioSeconds == 18)
+        #expect(exists(audio))
+        VoiceNoteStore.delete(audio.lastPathComponent)
+    }
+
+    @Test func cancellingARedoLeavesTheNoteAndRecording() async throws {
+        let (context, session) = try makeSession()
+        let first = makeModel()
+        try await record(first)
+        try first.save(for: session, in: context)
+        let note = try #require(session.note)
+        let audio = try #require(note.audioURL)
+
+        let redo = ReflectModel(
+            editing: note, recorder: recorder, transcriber: FakeTranscriber(), summarizer: FakeSummarizer()
+        )
+        redo.startOver()
+        redo.startRecording()
+        try await wait(for: .recording, in: redo)
+        redo.stopRecording()
+        try await wait(for: .review, in: redo)
+        redo.discard()
+        #expect(exists(audio))
+        #expect(!exists(recorder.urls[1]))
+        #expect(note.audioURL == audio)
+        VoiceNoteStore.delete(audio.lastPathComponent)
+    }
+
+    @Test func sessionsWithoutANoteCanBeReflectedOnLater() throws {
+        let (context, session) = try makeSession()
+        let now = Date.now
+        let book = Book(openLibraryKey: "/works/OL1W", title: "Dune", authors: [])
+        context.insert(book)
+        session.book = book
+        session.accumulatedSeconds = 600
+        session.endedAt = now.addingTimeInterval(-3 * 24 * 60 * 60)
+        #expect(session.canReflectLater(now: now))
+
+        session.endedAt = now.addingTimeInterval(-15 * 24 * 60 * 60)
+        #expect(!session.canReflectLater(now: now))
+
+        session.endedAt = now
+        session.accumulatedSeconds = 30
+        #expect(!session.canReflectLater(now: now))
+
+        session.accumulatedSeconds = 600
+        let note = SessionNote(title: "t", points: [], transcript: "")
+        context.insert(note)
+        session.note = note
+        #expect(!session.canReflectLater(now: now))
     }
 
     @Test func reflectingAgainReplacesTheNoteAndItsRecording() async throws {

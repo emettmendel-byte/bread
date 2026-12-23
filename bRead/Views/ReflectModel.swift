@@ -11,6 +11,8 @@ final class ReflectModel {
         case ready
         case starting
         case recording
+        /// Typing or dictating the reader's thoughts, before a note is written from them.
+        case typing
         /// `download` is the fraction of Apple's speech model downloaded, if that's under way.
         case transcribing(download: Double?)
         case summarizing
@@ -49,6 +51,13 @@ final class ReflectModel {
     var points: [Point] = []
     var transcript = ""
 
+    /// The note being redone, if this reflection edits one that was already saved.
+    let editedNote: SessionNote?
+    /// The saved note's recording, kept unless the reader records again.
+    private(set) var keptAudio: (fileName: String, seconds: Double?)?
+    /// The note as it was saved, to tell whether redoing it changed anything.
+    private let original: (title: String, points: [String], transcript: String)?
+
     /// The transcript the current title and points came from.
     private var summarizedTranscript = ""
     private var live: (any LiveTranscribing)?
@@ -69,16 +78,51 @@ final class ReflectModel {
         self.recorder = recorder
         self.transcriber = transcriber
         self.summarizer = summarizer
+        editedNote = nil
+        original = nil
     }
+
+    /// Redoes a saved note: starts at review with its words, ready to write the note again or record again.
+    init(
+        editing note: SessionNote,
+        recorder: any VoiceRecording = VoiceRecorder(),
+        transcriber: any SpeechTranscribing = AppleSpeechTranscriber(),
+        summarizer: any NoteSummarizing = AppleNoteSummarizer()
+    ) {
+        self.recorder = recorder
+        self.transcriber = transcriber
+        self.summarizer = summarizer
+        editedNote = note
+        original = (note.title, note.points, note.transcript)
+        title = note.title
+        points = note.points.map { Point(text: $0) }
+        transcript = note.transcript
+        keptAudio = note.audioFileName.map { ($0, note.audioSeconds) }
+        phase = .review
+    }
+
+    var isRedo: Bool { editedNote != nil }
+
+    /// True when the note has a recording: a new one, or the one kept from the note being redone.
+    var hasAudio: Bool { recording != nil || keptAudio != nil }
+    var audioSeconds: Double? { recording?.seconds ?? keptAudio?.seconds }
 
     // MARK: What the view needs to know
 
     /// True when leaving would lose something, so the reader must confirm first.
     var hasSomethingToLose: Bool {
-        recording != nil || hasText
+        if let original {
+            return recording != nil || keptAudio == nil && editedNote?.audioFileName != nil
+                || title != original.title || transcript != original.transcript
+                || points.map(\.text) != original.points
+        }
+        return recording != nil || hasText
     }
 
-    var canSave: Bool { phase == .review && (recording != nil || hasText) }
+    var canSave: Bool { phase == .review && (hasAudio || hasText) }
+
+    /// True while typing, once there is something to write a note from.
+    var canWriteNote: Bool { phase == .typing && !transcript.trimmed.isEmpty }
 
     private var hasText: Bool {
         ([title, transcript] + points.map(\.text)).contains { !$0.trimmed.isEmpty }
@@ -235,9 +279,25 @@ final class ReflectModel {
     }
 
     /// Goes straight to the editable note: instead of recording, or instead of waiting.
+    ///
+    /// Before anything is recorded, this opens the typing step, where the note is written from
+    /// what the reader types just as it would be from what they say. While a recording is being
+    /// processed, it goes straight to the note so the reader can write it themselves.
     func typeInstead() {
         work?.cancel()
         work = nil
+        phase = recording == nil && !isRedo ? .typing : .review
+    }
+
+    /// Writes the title and points from what the reader typed.
+    func writeNote() {
+        guard canWriteNote else { return }
+        work = Task { await summarize() }
+    }
+
+    /// Skips the note writing and goes to the blank note, keeping what was typed.
+    func writeItMyself() {
+        guard phase == .typing else { return }
         phase = .review
     }
 
@@ -259,6 +319,7 @@ final class ReflectModel {
         if let live { Task { await live.cancel() } }
         live = nil
         deleteRecording()
+        keptAudio = nil
         title = ""
         points = []
         transcript = ""
@@ -283,17 +344,18 @@ final class ReflectModel {
         guard canSave, !isFinished else { return }
         let transcript = transcript.trimmed
         let title = title.trimmed
-        let audioFileName = recording?.url.lastPathComponent
+        let audioFileName = recording?.url.lastPathComponent ?? keptAudio?.fileName
         // A session has one note, so reflecting on it again updates that note.
         let existing = session.note
         let replacedAudio = existing?.audioFileName
         let note = existing ?? SessionNote(title: "", points: [], transcript: "")
-        note.createdAt = .now
+        // A redone note keeps its date, so it stays with the day it was first written.
+        if existing == nil { note.createdAt = .now }
         note.title = title.isEmpty ? NoteWriter.fallbackTitle(for: transcript) : title
         note.points = points.map(\.text.trimmed).filter { !$0.isEmpty }
         note.transcript = transcript
         note.audioFileName = audioFileName
-        note.audioSeconds = recording?.seconds
+        note.audioSeconds = audioSeconds
         if existing == nil {
             context.insert(note)
             note.session = session
