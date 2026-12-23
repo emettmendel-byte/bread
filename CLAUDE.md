@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-bRead is an early-stage iOS app. Build steps 1 to 4 (Library, barcode scanning, reading timer, Reflect) are done and checked on the iPhone, on `mvp-foundation` (not yet merged into `main`). `README.md` is the product spec. Work is tracked in `task_list.md`, `implementation.md` and `progress.md` (see Task tracking below).
+bRead is an early-stage iOS app. Build steps 1 to 4 (Library, barcode scanning, reading timer, Reflect) are done, checked on the iPhone and merged into `main`. `README.md` is the product spec. Work is tracked in `task_list.md`, `implementation.md` and `progress.md` (see Task tracking below).
 
 ## Project layout
 

@@ -2,7 +2,7 @@
 
 What was done, newest first, with how it was checked. `/update-docs` writes these entries from the commits and the session. Record only checks that actually ran, with their result; anything unchecked goes under "Not checked yet".
 
-**Up to date with:** `14f8f8e` on `mvp-foundation`
+**Up to date with:** `428d622` on `main`
 
 ## Log
 
@@ -20,7 +20,7 @@ What was done, newest first, with how it was checked. `/update-docs` writes thes
   - a real Goodreads or StoryGraph import
   - Want to Read, hand-set pages, removing a book
   - VoiceOver on these screens
-- **Left to do:** merge `mvp-foundation` into `main`. The iPhone install expires 2026-12-29 at about 8 PM.
+- **Left to do:** the iPhone install expires 2026-12-29 at about 8 PM.
 
 ### 2026-12-22 · E-001 · AI note copied the transcript
 - **Branch / commits:** `mvp-foundation` · `e8085cc`
