@@ -10,9 +10,12 @@ private struct FakeSummarizer: NoteSummarizing {
     var availability = SummarizerAvailability.available
     var result: NoteSummary? = NoteSummary(title: "Less free, not more", points: ["You felt for the other side."])
 
-    func summarize(_ transcript: String, maxPoints: Int) async throws -> NoteSummary {
+    /// Returned when asked again with `strict`; nil returns `result` again.
+    var strictResult: NoteSummary?
+
+    func summarize(_ transcript: String, maxPoints: Int, strict: Bool) async throws -> NoteSummary {
         guard let result else { throw CancellationError() }
-        return result
+        return strict ? strictResult ?? result : result
     }
 }
 
@@ -122,6 +125,43 @@ struct NoteWriterTests {
         #expect(outcome == .written(NoteSummary(
             title: "I didn't expect to feel bad for the…", points: ["You pitied the Harkonnens."]
         )))
+    }
+
+    private let spoken = "So, this section was actually super interesting because basically it talked about how the brain can actually be decomposed into, um, like physical structures and how we can use heuristics to break down the consciousness problem."
+
+    /// What the older on-device model returned on a real iPhone: the transcript as the title, and twice as a point.
+    private var copied: NoteSummary {
+        NoteSummary(title: String(spoken.dropFirst(4)), points: [spoken, String(spoken.dropFirst(4))])
+    }
+
+    @Test func asksAgainWhenTheModelCopiesTheTranscript() async {
+        let better = NoteSummary(title: "The brain as physical structures", points: ["Heuristics can break down the consciousness problem."])
+        let outcome = await NoteWriter.write(from: spoken, using: FakeSummarizer(result: copied, strictResult: better))
+        #expect(outcome == .written(better))
+    }
+
+    @Test func aCopiedNoteIsCleanedUpWhenAskingAgainDoesNotHelp() async {
+        let outcome = await NoteWriter.write(from: spoken, using: FakeSummarizer(result: copied))
+        #expect(outcome.summary.title == NoteWriter.fallbackTitle(for: spoken))
+        #expect(outcome.summary.points == [
+            "This section was actually super interesting because basically it talked about how the brain can actually be decomposed into like physical structures and how we can use heuristics to break down the consciousness problem.",
+        ])
+    }
+
+    @Test func aGoodNoteIsNotAskedForAgain() {
+        let note = NoteSummary(title: "The brain as physical structures", points: ["You found this section super interesting.", "Heuristics can break down the consciousness problem."])
+        #expect(!NoteWriter.isCopied(note, from: spoken))
+    }
+
+    @Test(arguments: [
+        ("So, um, you liked it", "You liked it"),
+        ("Okay so the ending, uh, was tense.", "The ending was tense."),
+        ("Um I think it drags", "I think it drags"),
+        ("You think, um , it drags", "You think it drags"),
+        ("You liked the album \"Uh Huh Her\"", "You liked the album \"Uh Huh Her\""),
+    ])
+    func tidiesSpokenFiller(text: String, tidied: String) {
+        #expect(NoteWriter.tidied(text) == tidied)
     }
 
     @Test(arguments: [
